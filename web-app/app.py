@@ -1,3 +1,5 @@
+"""flask"""
+
 import os
 from datetime import datetime, timedelta, timezone
 
@@ -46,6 +48,7 @@ def check_clock(game, t_ms, now):
 
 
 def frame_error(game, image, t_ms, now):
+    """return err. message for bad frame"""
     if image is None:
         return "image is required"
     if t_ms is None:
@@ -95,6 +98,7 @@ def ask_ml(image):
 
 @app.get("/")
 def index():
+    """game pg."""
     return render_template("index.html")
 
 
@@ -198,10 +202,10 @@ def leaderboard():
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000)
 
-'''
+"""
 @app.post("/api/games/<game_id>/frames")
 def upload_frame2(game_id):
-    """Pass one camera frame to the ML client and update game"""
+# Pass one camera frame to the ML client and update game
     game = find_running_game(game_id)
     if game is None:
         return jsonify({"error": "game not found or already over"}), 404
@@ -254,4 +258,4 @@ def upload_frame2(game_id):
             "duration_ms": updates.get("duration_ms"),
         }
     )
-'''
+"""
