@@ -198,7 +198,7 @@ def leaderboard():
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000)
 
-
+'''
 @app.post("/api/games/<game_id>/frames")
 def upload_frame2(game_id):
     """Pass one camera frame to the ML client and update game"""
@@ -254,3 +254,4 @@ def upload_frame2(game_id):
             "duration_ms": updates.get("duration_ms"),
         }
     )
+'''
