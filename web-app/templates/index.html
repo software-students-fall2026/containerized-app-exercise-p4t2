@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Staring Contest</title>
+    <style>
+      video { transform: scaleX(-1); background: #000; }
+      #timer { font-size: 2rem; font-weight: bold; }
+    </style>
+  </head>
+  <body>
+    <h1>Staring Contest</h1>
+    <input id="name" placeholder="Your name" maxlength="30" />
+    <button id="start">Start</button>
+    <p id="status">Enter your name and press Start.</p>
+    <p id="timer">0.0 s</p>
+    <video id="camera" width="320" height="240" autoplay muted playsinline></video>
+    <canvas id="canvas" width="320" height="240" hidden></canvas>
+
+    <h2>Leaderboard</h2>
+    <ol id="leaderboard"></ol>
+
+    <script>
+      // Frames before t_ms = 0 are sent with negative t_ms so the ML client can
+      // learn this player's eyes. app.py ignores them when judging.
+      const CALIBRATION_MS = 2000;
+      // app.py ends the game if two frames are more than 1000 ms apart,
+      // so frames are sent one after another with only a short pause.
+      const FRAME_MS = 100;
+
+      const $ = (id) => document.getElementById(id);
+      const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+      const seconds = (ms) => (ms / 1000).toFixed(2);
+
+      async function loadLeaderboard() {
+        const games = await (await fetch("/api/leaderboard")).json();
+        $("leaderboard").replaceChildren(
+          ...games.map((g) => {
+            const li = document.createElement("li");
+            li.textContent = `${g.player_name}: ${seconds(g.duration_ms)} s`;
+            return li;
+          })
+        );
+      }
+
+      async function startCamera() {
+        const video = $("camera");
+        if (video.srcObject) return;
+        video.srcObject = await navigator.mediaDevices.getUserMedia({ video: true });
+        await video.play();
+      }
+
+      async function sendFrame(gameId, tMs) {
+        // The picture on screen is mirrored with CSS only; the frame sent is not.
+        $("canvas").getContext("2d").drawImage($("camera"), 0, 0, 320, 240);
+        const blob = await new Promise((r) => $("canvas").toBlob(r, "image/jpeg", 0.7));
+        const body = new FormData();
+        body.append("image", blob, "frame.jpg");
+        body.append("t_ms", String(tMs));
+        const res = await fetch(`/api/games/${gameId}/frames`, { method: "POST", body });
+        return res.json();
+      }
+
+      async function play(name) {
+        await startCamera();
+        const res = await fetch("/api/games", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ player_name: name }),
+        });
+        const created = await res.json();
+        if (!res.ok) return `Error: ${created.error}`;
+
+        const start = performance.now() + CALIBRATION_MS;
+        let lastTMs = null;
+        while (true) {
+          let tMs = Math.round(performance.now() - start);
+          if (lastTMs !== null && tMs <= lastTMs) tMs = lastTMs + 1; // t_ms must keep increasing
+          lastTMs = tMs;
+
+          const data = await sendFrame(created.game_id, tMs);
+          if (data.error) return `Error: ${data.error}`;
+          if (data.status === "finished") return `Game over: ${seconds(data.duration_ms)} s`;
+
+          if (tMs < 0) {
+            $("status").textContent = `Get ready... ${Math.ceil(-tMs / 1000)} (keep your eyes open)`;
+            $("timer").textContent = "0.0 s";
+          } else {
+            $("status").textContent = `Eyes: ${data.state}`;
+            $("timer").textContent = `${(tMs / 1000).toFixed(1)} s`;
+          }
+          await sleep(FRAME_MS);
+        }
+      }
+
+      $("start").onclick = async () => {
+        const name = $("name").value.trim();
+        if (!name) return;
+        $("start").disabled = true;
+        try {
+          $("status").textContent = await play(name);
+        } catch (err) {
+          $("status").textContent = `Error: ${err.message}`;
+        }
+        $("start").disabled = false;
+        loadLeaderboard();
+      };
+
+      loadLeaderboard();
+    </script>
+  </body>
+</html>
