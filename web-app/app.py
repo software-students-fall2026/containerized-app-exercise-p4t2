@@ -15,7 +15,7 @@ LONG_CLOSE = 400
 CLOCK_SLACK = 2000
 MAX_FRAME_GAP = 1000  # max. frame gap
 MAX_NAME_LEN = 30
-ML_STATES = {"open", "close", "blink"}
+ML_STATES = {"open", "close", "blink", "none"}
 
 app = Flask(__name__)
 db = MongoClient(
@@ -73,7 +73,7 @@ def judge(game, state, t_ms):
         return finished(last if close_start is None else close_start)
     if t_ms >= MAX_GAME:
         return finished(MAX_GAME)
-    if state == "blink":
+    if state in ("blink", "none"):
         return finished(t_ms if close_start is None else close_start)
     if state == "close":
         return {"close_started_ms": t_ms if close_start is None else close_start}
@@ -198,6 +198,40 @@ def leaderboard():
     )
     return jsonify(list(games))
 
+
+# pylint: disable=pointless-string-statement
+"""
+app.py
+blink detector
+blink recorder
+demo.pu
+dockerfile
+eye tracker
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+..
+..
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+"""
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000)
