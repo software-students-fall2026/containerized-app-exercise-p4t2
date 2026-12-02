@@ -18,7 +18,19 @@ Build a containerized app that uses machine learning. See [instructions](./instr
 ## System Arch.
 
 ## Prerequisites
+Install Docker Desktop.
 
 ## Config.
 
 ## How To Run
+Goto repository root:
+```bash
+cd containerized-app-exercise-p4t2
+```
+build and start all three containers:
+```bash
+docker compose up --build -d
+```
+
+Open [http://localhost:5001](http://localhost:5001) to use the web app. Allow
+camera access when prompted.

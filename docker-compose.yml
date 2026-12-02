@@ -1,0 +1,58 @@
+services:
+  mongodb:
+    image: mongo:7
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb-data:/data/db
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "mongosh",
+          "--quiet",
+          "--eval",
+          "if (db.adminCommand('ping').ok !== 1) quit(1)",
+        ]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  ml-client:
+    build:
+      context: ./machine-learning-client
+    environment:
+      MONGO_URI: mongodb://mongodb:27017
+      MONGO_DB: blink_tracker
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=2)",
+        ]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  web-app:
+    build:
+      context: ./web-app
+    environment:
+      ML_URL: http://ml-client:8000
+      MONGO_URI: mongodb://mongodb:27017
+      MONGO_DB: blink_tracker
+    ports:
+      - "5001:5000"
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      ml-client:
+        condition: service_healthy
+
+volumes:
+  mongodb-data:
