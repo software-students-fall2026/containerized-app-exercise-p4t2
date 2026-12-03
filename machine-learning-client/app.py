@@ -1,4 +1,5 @@
 """Flask API"""
+
 import time
 from flask import Flask, request, jsonify
 
