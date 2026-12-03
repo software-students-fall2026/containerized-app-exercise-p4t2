@@ -15,7 +15,7 @@ LONG_CLOSE = 400
 CLOCK_SLACK = 2000
 MAX_FRAME_GAP = 1000  # max. frame gap
 MAX_NAME_LEN = 30
-ML_STATES = {"open", "close", "blink", "none"}
+ML_STATES = {"open", "close", "blink", "no face"}
 
 app = Flask(__name__)
 db = MongoClient(
@@ -73,7 +73,7 @@ def judge(game, state, t_ms):
         return finished(last if close_start is None else close_start)
     if t_ms >= MAX_GAME:
         return finished(MAX_GAME)
-    if state in ("blink", "none"):
+    if state in ("blink", "no face"):
         return finished(t_ms if close_start is None else close_start)
     if state == "close":
         return {"close_started_ms": t_ms if close_start is None else close_start}
