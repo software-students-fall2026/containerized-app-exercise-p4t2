@@ -1,4 +1,4 @@
-""" blink detection and tracking logic"""
+"""blink detection and tracking logic"""
 
 from collections import deque
 

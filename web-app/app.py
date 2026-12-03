@@ -199,39 +199,5 @@ def leaderboard():
     return jsonify(list(games))
 
 
-# pylint: disable=pointless-string-statement
-"""
-app.py
-blink detector
-blink recorder
-demo.pu
-dockerfile
-eye tracker
-.
-.
-.
-.
-.
-.
-.
-.
-.
-.
-.
-..
-..
-.
-.
-.
-.
-.
-.
-.
-.
-.
-.
-.
-"""
-
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000)

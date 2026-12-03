@@ -4,13 +4,15 @@ verify_ssl = true
 name = "pypi"
 
 [packages]
-pylint = "*"
-black = "*"
 mediapipe = "*"
 pymongo = "*"
 flask = "*"
 
 [dev-packages]
+pylint = "*"
+black = "*"
+coverage = "*"
+pytest = "*"
 
 [requires]
 python_version = "3.11"

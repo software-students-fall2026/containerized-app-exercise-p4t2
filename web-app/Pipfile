@@ -12,6 +12,7 @@ requests = "*"
 pylint = "*"
 black = "*"
 pytest = "*"
+coverage = "*"
 
 [requires]
 python_version = "3.11"
